@@ -1,4 +1,5 @@
 import type { Runtimes } from "../../../../src/runtime/registry.ts";
+import { HerdrError, reasonOf } from "../../../../src/runtime/herdr/exec.ts";
 import { isKind } from "../../../../src/runtime/hc/exec.ts";
 import type { SessionRef } from "../../../../src/runtime/types.ts";
 import { finished } from "./boot-monitors.ts";
@@ -20,7 +21,9 @@ export const launchScreen = async (
   try {
     return await startupScreen(rts, ref);
   } catch (error) {
-    if (isKind(error, "not_found") && (await launchFinished(deps, key))) return null;
+    const missingPane =
+      ref.runtime === "herdr" && error instanceof HerdrError && /\bpane_not_found\b/i.test(reasonOf(error));
+    if ((missingPane || isKind(error, "not_found")) && (await launchFinished(deps, key))) return null;
     throw error;
   }
 };

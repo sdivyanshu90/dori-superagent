@@ -55,3 +55,37 @@ for (const check of [1, 2]) {
     }
   }
 }
+
+for (const check of [1, 2]) {
+  for (const outcome of ["done", "unfinished", "offline"] as const) {
+    test(`herdr startup read ${check}: ${outcome}`, async () => {
+      const state = withState();
+      try {
+        const brief = join(state.dir, "brief.md");
+        writeFileSync(brief, "brief");
+        const world = newWorld();
+        world.panes.push({ pane_id: "w1:p9", workspace_id: "w1", agent: "pi", agent_status: "working" });
+        let reads = 0;
+        const base = depsFor(world, fakeClock(0), state.dir, { runtime: "herdr" });
+        const run = async (argv: readonly string[]) => {
+          if (argv[0] === "herdr" && argv[1] === "tab" && argv[2] === "create")
+            return {
+              code: 0,
+              out: JSON.stringify({ result: { root_pane: { pane_id: "w1:p9" }, tab_id: "w1:t9" } }),
+              err: "",
+            };
+          if (argv[0] === "herdr" && argv[1] === "pane" && argv[2] === "read" && ++reads === check) {
+            if (outcome !== "unfinished") new Reports(state.dir).report("fast", "done", "finished", base.clock.now());
+            return { code: 1, out: "", err: outcome === "offline" ? "server not found" : "pane_not_found" };
+          }
+          return base.run(argv);
+        };
+        const launch = launchLane({ ...base, run }, { key: "fast", title: "t", brief, done: "closed a/b#1" });
+        if (outcome === "done") expect((await launch).startup).toBe("STARTUP_DONE fast");
+        else await expect(launch).rejects.toThrow(outcome === "offline" ? "server not found" : "pane_not_found");
+      } finally {
+        state.done();
+      }
+    });
+  }
+}
