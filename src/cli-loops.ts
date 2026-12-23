@@ -81,13 +81,13 @@ export async function runLoop(d: Deps, a: Args, x: string | undefined): Promise<
   };
   const count = (n: number): boolean => Number.isInteger(n) && n >= 0;
   if (
-    !(Number.isFinite(interval) && interval > 0) ||
+    !(Number.isFinite(interval) && interval >= 1000) ||
     !count(opts.maxLanes) ||
     !count(opts.maxStarts) ||
     !(opts.maxLoad === undefined || (Number.isFinite(opts.maxLoad) && opts.maxLoad > 0))
   ) {
     throw new Refusal(
-      "--interval and --max-load must be finite positive numbers; --max-lanes and --max-starts whole numbers >= 0",
+      "--interval must be at least 1 second; --max-load must be finite and positive; --max-lanes and --max-starts whole numbers >= 0",
     );
   }
   for (;;) {

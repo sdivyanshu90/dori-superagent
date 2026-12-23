@@ -8,6 +8,15 @@ import { restore } from "../src/loop-lock.ts";
 import { setup } from "./loop-setup.ts";
 
 describe("hourly loop", () => {
+  test("loop refuses intervals below one second before the first tick", async () => {
+    const { d } = setup();
+    for (const value of ["0.0005", "0.999", "Infinity"]) {
+      await expect(main(["loop", "--once", "--interval", value], d)).rejects.toThrow("--interval");
+    }
+    expect(d.store.runs()).toEqual([]);
+    expect(await main(["loop", "--once", "--interval", "1"], d)).toBe(0);
+  });
+
   test("kill switch: a stopped loop does nothing at all; a live lock skips, a dead or corrupt one is taken over", async () => {
     const { w, d, lead, add, tick } = setup();
     add("work");

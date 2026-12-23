@@ -72,9 +72,9 @@ export const makeCli = (
     if (flags.values["loop"] === undefined) return 0;
     const value = opt("loop");
     const minutes = Number(value);
-    return value && Number.isFinite(minutes) && minutes >= 0
+    return value && Number.isFinite(minutes * 60_000) && (minutes === 0 || minutes >= 1 / 60)
       ? minutes
-      : die("--loop must be a number of minutes, 0 or more");
+      : die("--loop must be a number of minutes, 0 for one pass or at least 1 second");
   };
   const strings = (name: string): string[] => {
     const value = flags.values[name];

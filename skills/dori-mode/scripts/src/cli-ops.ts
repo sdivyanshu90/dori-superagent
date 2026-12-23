@@ -51,13 +51,13 @@ const boot: Command = async ({ deps, config }) => {
   process.exit(r.exitCode);
 };
 
-const verifyPrCommand: Command = async ({ key, positionals, opt, config }) => {
+const verifyPrCommand: Command = async ({ key, positionals, opt, config, values }) => {
   const repo = key ?? die("verify-pr needs owner/repo and a PR number");
   const expectedIdentity = config.repoIdentities[repo.toLowerCase()],
     cwd = opt("cwd");
   const result = await verifyPr(repo, Number(positionals[1]), run, {
     ...(expectedIdentity !== undefined ? { expectedIdentity } : {}),
-    loopCount: Number(opt("loop") ?? 20),
+    ...(values["loop"] === undefined ? {} : { loopCount: Number(opt("loop")) }),
     ...(cwd !== undefined ? { cwd } : {}),
   });
   console.log(formatVerifyPr(result));

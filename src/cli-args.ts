@@ -14,10 +14,10 @@ export const USAGE = `dori - a proactive multi-session harness on herdr or hc + 
   dori inbox resend <pane|role|key> <index>   release a held entry: the next flush delivers it
   dori inbox drop <pane|role|key> <index>     throw away a queued entry: it never reached the pane and never will
                   [--all]                     throw away every queued entry of the inbox; held and typed entries stay
-  dori duty [--once] [--interval SECONDS]     flush inboxes, nudge idle lanes, escalate, detect lost lanes
+  dori duty [--once] [--interval SECONDS]     flush inboxes, nudge idle lanes, escalate, detect lost lanes (minimum interval 0.001 s)
   dori duty stop [--text WHY] | resume | status   kill switch
   dori loop [--once] [--interval S] [--max-lanes N] [--max-starts N] [--max-load L] [--force]
-                                              hourly: sync backlog, audit missed work, start the next item, ask decisions
+                                              hourly: sync backlog, audit missed work, start the next item, ask decisions (minimum interval 1 s)
   dori loop stop [--text WHY] | resume | status   kill switch and last run
   dori backlog add <id> --brief FILE [--title T] [--priority 1-9] [--cwd DIR] [--decision Q]
   dori backlog list | decide <id> --text ANSWER | drop <id> [--text WHY]

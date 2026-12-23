@@ -7,7 +7,7 @@ import { withState } from "./fakes.ts";
 
 const cli = join(import.meta.dir, "../src/cli.ts");
 
-test("watch commands refuse a --loop that is not a number of minutes instead of polling back to back", async () => {
+test("watch commands validate --loop as minutes and verify-pr validates it as a count", async () => {
   const state = withState();
   try {
     const config = join(state.dir, "config.json");
@@ -27,8 +27,16 @@ test("watch commands refuse a --loop that is not a number of minutes instead of 
         ],
         { timeoutMs: 10_000 },
       );
+    for (const args of [[], ["5m"], ["0"], ["1.5"]]) {
+      const r = await invoke("verify-pr", "a/b", "1", "--loop", ...args);
+      expect(r.code).toBe(2);
+      expect(r.out).toContain("loop count must be a positive integer");
+    }
     const refused = [
       ["guard", "--loop", "5m"],
+      ["guard", "--loop", "1e-9"],
+      ["guard", "--loop", "0.016"],
+      ["guard", "--loop", "1e308"],
       ["dead-panes", "--loop", "abc"],
       ["freshness", "--loop", "-1"],
       ["guard", "--loop", "Infinity"],
@@ -43,7 +51,7 @@ test("watch commands refuse a --loop that is not a number of minutes instead of 
       expect({ args, code: r.code, err: r.err, out: r.out }).toEqual({
         args,
         code: 1,
-        err: "--loop must be a number of minutes, 0 or more",
+        err: "--loop must be a number of minutes, 0 for one pass or at least 1 second",
         out: "",
       });
     }
